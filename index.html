@@ -2,21 +2,83 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title>Meine Startseite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meine Startseite - Exit Games</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #10b981;
+            --error: #ef4444;
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border: 1px solid #334155;
+            text-align: center;
+        }
+        header {
+            border-bottom: 2px solid #334155;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        h1 { margin: 0; font-size: 28px; color: var(--accent); letter-spacing: 1px; }
+        p { line-height: 1.6; color: var(--text-dim); }
+        
+        nav {
+            margin-top: 30px;
+        }
+        nav ul {
+            list-style: none;
+            padding: 0;
+        }
+        nav li {
+            margin: 15px 0;
+        }
+        nav a {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 6px;
+            background: var(--accent);
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+        nav a:hover { opacity: 0.9; }
+    </style>
 </head>
 <body>
 
-    <h1>exit games</h1>
+    <div class="container">
+        <header>
+            <h1>Exit Games Overview</h1>
+        </header>
 
-    <!-- Das ist die Navigation -->
-    <nav>
-        <ul>
-            <li><a href="index.html">Main</a></li>
-            <li><a href="exit_game_London_Crown.html">London Crown</a></li>
-        </ul>
-    </nav>
+        <p>Welcome to my english exit games page. Choose a mission below to begin.</p>
 
-    <p>Welcome to my english exit games page.</p>
+        <nav>
+            <ul>
+                <li><a href="exit_game_London_Crown.html">Mission: London Crown</a></li>
+            </ul>
+        </nav>
+    </div>
 
 </body>
 </html>
