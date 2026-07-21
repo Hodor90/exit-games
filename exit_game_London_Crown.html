@@ -343,24 +343,37 @@
     <h1 style="color: var(--accent); font-size: 36px;">MISSION ACCOMPLISHED!</h1>
     <p style="font-size: 20px; color: white;">The timer has been stopped. The Crown Jewels are safe!</p>
     <div style="font-size: 60px; margin: 20px 0;">👑 💎 🛡️</div>
-    <p id="final-time-display" style="color: var(--accent); font-family: monospace; font-size: 22px;"></p>
-    <button onclick="location.reload()" style="margin-top: 20px;">PLAY AGAIN</button>
-  </div>
+    <button onclick="restartGame()" style="margin-top: 20px;">PLAY AGAIN</button>
 
 </div>
 
 <script>
+  const SAVE_KEY = 'mi6_escape_save';
   let timeRemaining = 45 * 60; // 45 minutes in seconds
   let timerInterval;
+  let currentStation = 1;
+
+  function saveGameState() {
+    const state = {
+      timeRemaining: timeRemaining,
+      lastSavedTime: Date.now(),
+      currentStation: currentStation
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  }
 
   function startTimer() {
     timerInterval = setInterval(() => {
       timeRemaining--;
+      saveGameState();
+      
       if (timeRemaining <= 0) {
         clearInterval(timerInterval);
-        document.querySelector('.container').innerHTML = '<h1 style="color:red; text-align:center;">SYSTEM LOCKED - TIME IS UP!</h1><p style="text-align:center;">The Crown Jewels have been lost forever.</p>';
+        document.querySelector('.container').innerHTML = '<h1 style="color:red; text-align:center;">SYSTEM LOCKED - TIME IS UP!</h1><p style="text-align:center;">The Crown Jewels have been lost forever.</p><div style="text-align:center; margin-top:20px;"><button onclick="restartGame()">PLAY AGAIN</button></div>';
+        localStorage.removeItem(SAVE_KEY);
+      } else {
+        updateTimerDisplay();
       }
-      updateTimerDisplay();
     }, 1000);
   }
 
@@ -369,7 +382,11 @@
     const secs = timeRemaining % 60;
     const timerEl = document.getElementById('timer');
     timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    if (timeRemaining < 300) timerEl.classList.add('warning'); // Warning under 5 mins
+    if (timeRemaining < 300) {
+      timerEl.classList.add('warning'); // Warning under 5 mins
+    } else {
+      timerEl.classList.remove('warning');
+    }
   }
 
   function checkCode(stationNum, correctCode) {
@@ -387,10 +404,14 @@
       
       // If we haven't reached the final station (which is 8)
       if (stationNum < 8) {
-        document.getElementById(`station-${stationNum + 1}`).classList.add('active');
-        dots[stationNum].classList.add('active');
+        currentStation = stationNum + 1;
+        document.getElementById(`station-${currentStation}`).classList.add('active');
+        dots[currentStation - 1].classList.add('active');
+        saveGameState();
       } else {
         clearInterval(timerInterval);
+        currentStation = 'victory';
+        saveGameState();
         document.getElementById('station-victory').classList.add('active');
         document.getElementById('final-time-display').textContent = `Time remaining: ${document.getElementById('timer').textContent}`;
       }
@@ -405,11 +426,60 @@
     if (confirm("Revealing a hint will cost your team 2 MINUTES of time. Proceed?")) {
       timeRemaining = Math.max(1, timeRemaining - 120);
       updateTimerDisplay();
+      saveGameState();
       document.getElementById(`hint-${stationNum}`).style.display = 'block';
     }
   }
 
-  window.onload = startTimer;
+  function restartGame() {
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  }
+
+  function loadGameState() {
+    const saved = localStorage.getItem(SAVE_KEY);
+    if (saved) {
+      const state = JSON.parse(saved);
+      const elapsedSeconds = Math.floor((Date.now() - state.lastSavedTime) / 1000);
+      
+      timeRemaining = state.timeRemaining - elapsedSeconds;
+      currentStation = state.currentStation;
+
+      const dots = document.querySelectorAll('.step-dot');
+      
+      if (currentStation === 'victory') {
+        document.getElementById('station-1').classList.remove('active');
+        for (let i = 0; i < 8; i++) {
+          dots[i].classList.remove('active');
+          dots[i].classList.add('completed');
+        }
+        document.getElementById('station-victory').classList.add('active');
+        timeRemaining = state.timeRemaining; // No penalty while sitting on victory screen
+        updateTimerDisplay();
+        document.getElementById('final-time-display').textContent = `Time remaining: ${document.getElementById('timer').textContent}`;
+        return; // Do not start timer
+      } else {
+        document.getElementById('station-1').classList.remove('active');
+        for (let i = 1; i < currentStation; i++) {
+          dots[i - 1].classList.remove('active');
+          dots[i - 1].classList.add('completed');
+        }
+        document.getElementById(`station-${currentStation}`).classList.add('active');
+        dots[currentStation - 1].classList.add('active');
+      }
+
+      if (timeRemaining <= 0) {
+        document.querySelector('.container').innerHTML = '<h1 style="color:red; text-align:center;">SYSTEM LOCKED - TIME IS UP!</h1><p style="text-align:center;">The Crown Jewels have been lost forever.</p><div style="text-align:center; margin-top:20px;"><button onclick="restartGame()">PLAY AGAIN</button></div>';
+        localStorage.removeItem(SAVE_KEY);
+        return; // Do not start timer
+      }
+    }
+    
+    updateTimerDisplay();
+    startTimer();
+  }
+
+  window.onload = loadGameState;
 </script>
 </body>
 </html>
