@@ -130,6 +130,35 @@
       display: none;
       font-weight: bold;
     }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(3px);
+    }
+    .modal-box {
+      background: var(--card);
+      padding: 25px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+    }
+    .modal-box h3 { margin-top: 0; color: var(--accent); }
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .modal-btn-cancel { background: #475569; color: white; }
+    .modal-btn-confirm { background: var(--error); color: white; }
+    .modal-btn-warning { background: #f59e0b; color: #000; }
   </style>
 </head>
 <body>
@@ -143,7 +172,10 @@
         <a href="index.html" style="color: var(--text-dim); text-decoration: none; font-size: 14px; border-bottom: 1px dotted var(--text-dim);">&larr; Back to Overview</a>
       </div>
     </div>
-    <div class="timer" id="timer">45:00</div>
+    <div style="text-align: right;">
+      <div class="timer" id="timer">45:00</div>
+      <button onclick="confirmRestart()" style="margin-top: 10px; background: transparent; border: 1px solid var(--error); color: var(--error); font-size: 12px; padding: 4px 8px;">RESTART</button>
+    </div>
   </header>
 
   <div class="progress" id="progress">
@@ -347,11 +379,45 @@
 
 </div>
 
+<div class="modal-overlay" id="custom-modal">
+  <div class="modal-box">
+    <h3 id="modal-title">Confirm</h3>
+    <p id="modal-message" style="color: var(--text);">Are you sure?</p>
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" onclick="closeModal()">CANCEL</button>
+      <button id="modal-confirm-btn" onclick="executeModalAction()">CONFIRM</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const SAVE_KEY = 'mi6_escape_save';
   let timeRemaining = 45 * 60; // 45 minutes in seconds
   let timerInterval;
   let currentStation = 1;
+  let modalConfirmCallback = null;
+
+  function showModal(title, message, confirmText, confirmClass, callback) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-message').textContent = message;
+    
+    const confirmBtn = document.getElementById('modal-confirm-btn');
+    confirmBtn.textContent = confirmText;
+    confirmBtn.className = confirmClass;
+    
+    modalConfirmCallback = callback;
+    document.getElementById('custom-modal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('custom-modal').style.display = 'none';
+    modalConfirmCallback = null;
+  }
+
+  function executeModalAction() {
+    if (modalConfirmCallback) modalConfirmCallback();
+    closeModal();
+  }
 
   function saveGameState() {
     const state = {
@@ -423,15 +489,32 @@
   }
 
   function showHint(stationNum) {
-    if (confirm("Revealing a hint will cost your team 2 MINUTES of time. Proceed?")) {
-      timeRemaining = Math.max(1, timeRemaining - 120);
-      updateTimerDisplay();
-      saveGameState();
-      document.getElementById(`hint-${stationNum}`).style.display = 'block';
-    }
+    showModal(
+      "TIPP FREISCHALTEN",
+      "Revealing a hint will cost your team 2 MINUTES of time. Proceed?",
+      "PROCEED (-2 MIN)",
+      "modal-btn-warning",
+      () => {
+        timeRemaining = Math.max(1, timeRemaining - 120);
+        updateTimerDisplay();
+        saveGameState();
+        document.getElementById(`hint-${stationNum}`).style.display = 'block';
+      }
+    );
+  }
+
+  function confirmRestart() {
+    showModal(
+      "NEUSTART BESTÄTIGEN",
+      "Möchtest du das Spiel wirklich neu starten? Dein aktueller Fortschritt geht dabei verloren!",
+      "JA, NEUSTART",
+      "modal-btn-confirm",
+      restartGame
+    );
   }
 
   function restartGame() {
+    clearInterval(timerInterval);
     localStorage.removeItem(SAVE_KEY);
     location.reload();
   }
