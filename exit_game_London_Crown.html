@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MI6 Escape Room: Save the Crown Jewels</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #10b981;
+      --error: #ef4444;
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      max-width: 800px;
+      width: 100%;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      border: 1px solid #334155;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #334155;
+      padding-bottom: 15px;
+      margin-bottom: 25px;
+    }
+    h1 { margin: 0; font-size: 24px; color: var(--accent); letter-spacing: 1px; }
+    .timer {
+      font-size: 28px;
+      font-weight: bold;
+      background: #000;
+      padding: 8px 16px;
+      border-radius: 6px;
+      color: var(--accent);
+      font-family: monospace;
+      border: 1px solid var(--accent);
+    }
+    .timer.warning { color: var(--error); border-color: var(--error); }
+    .progress {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 25px;
+    }
+    .step-dot {
+      flex: 1;
+      height: 10px;
+      background: #334155;
+      border-radius: 5px;
+      transition: background 0.3s;
+    }
+    .step-dot.active { background: #3b82f6; }
+    .step-dot.completed { background: var(--accent); }
+    .station { display: none; }
+    .station.active { display: block; }
+    h2 { color: #38bdf8; margin-top: 0; }
+    p, li { line-height: 1.6; color: var(--text-dim); }
+    .highlight-box {
+      background: #0f172a;
+      padding: 15px;
+      border-left: 4px solid var(--accent);
+      margin: 15px 0;
+      border-radius: 0 6px 6px 0;
+      font-family: monospace;
+      color: #e2e8f0;
+    }
+    .input-group {
+      margin-top: 25px;
+      display: flex;
+      gap: 10px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: white;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    button {
+      padding: 12px 24px;
+      border-radius: 6px;
+      border: none;
+      background: var(--accent);
+      color: #000;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    .hint-btn {
+      background: transparent;
+      border: 1px solid #f59e0b;
+      color: #f59e0b;
+      font-size: 14px;
+      padding: 8px 12px;
+      margin-top: 15px;
+    }
+    .hint-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid #f59e0b;
+      border-radius: 6px;
+      color: #fcd34d;
+      font-size: 14px;
+    }
+    .error-msg {
+      color: var(--error);
+      margin-top: 10px;
+      display: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div>
+      <h1>MI6 SECURITY TERMINAL</h1>
+      <small style="color: var(--text-dim);">Operation: Crown Jewels</small>
+    </div>
+    <div class="timer" id="timer">45:00</div>
+  </header>
+
+  <div class="progress" id="progress">
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+  </div>
+
+  <!-- STATION 1: Reading -->
+  <div class="station active" id="station-1">
+    <h2>Mission 1: The Crime Scene Report</h2>
+    <p>Agent, we have the first police report from the Tower of London. The thief was fast, but they maybe made a mistake. We need you to find out what exactly happened to open the first lock.</p>
+    <p>Read the official police report and answer the questions. The numbers of the correct answers form the 4-digit code.</p>
+    <div class="highlight-box">
+      "At 11:30 PM yesterday, the alarm went off. Two guards ran to the vault. According to cameras, a single suspect entered at 11:15 PM through the ventilation shaft using night-vision goggles. They used a high-tech laser to cut through the glass in exactly 45 seconds! Before leaving, the thief left a locked black box with a countdown timer."
+    </div>
+    <p><strong>1. How did the suspect enter?</strong><br>[ 1 ] Main door | [ 4 ] Ventilation shaft | [ 7 ] Ground window<br>
+    <strong>2. How many suspects were seen?</strong><br>[ 2 ] Only one | [ 6 ] Two guards | [ 9 ] Three people<br>
+    <strong>3. What tool broke the glass?</strong><br>[ 3 ] Heavy hammer | [ 5 ] Explosives | [ 8 ] High-tech laser<br>
+    <strong>4. How long did it take to cut the glass?</strong><br>[ 5 ] 45 seconds | [ 1 ] 70 minutes | [ 0 ] 15 minutes</p>
+    
+    <div class="input-group">
+      <input type="text" id="input-1" placeholder="ENTER 4 DIGITS" maxlength="4">
+      <button onclick="checkCode(1, '4285')">UNLOCK</button>
+    </div>
+    <div class="error-msg" id="error-1">ACCESS DENIED. Invalid security code!</div>
+    <button class="hint-btn" onclick="showHint(1)">Need a Hint? (-2 Minutes penalty)</button>
+    <div class="hint-box" id="hint-1">Hint: Read the text very carefully. You can find the answers directly in the report. Pay attention to exactly what the camera saw.</div>
+  </div>
+
+  <!-- STATION 2: Grammar Tenses -->
+  <div class="station" id="station-2">
+    <h2>Mission 2: The Hacker's Log</h2>
+    <p>Great job, Agent. The first door is open. We found a part of the thief's secret diary. They are writing about their crimes. If we can correct the grammar mistakes in their diary, we can find the keyword for the next lock.</p>
+    <p>Complete the verbs in brackets with the correct tense (Simple Past, Present Perfect, Past Perfect). Find the letters in the grid and order them 1 to 6.</p>
+    <div class="highlight-box">
+      1. Thief: I __________ (already / leave) the Tower!<br>
+      2. Thief: Yesterday evening, I __________ (break) into the system.<br>
+      3. Thief: Before guards arrived, I __________ (take) the crown.<br>
+      4. Boss: We __________ (fly) to London three days ago.<br>
+      5. Thief: I __________ (never / see) such diamonds in my life!<br>
+      6. Thief: When the alarm rang, I __________ (already / run) away.
+    </div>
+    <p><small>Grid: left=A | broke=E | have already left=S | has broken=M | have taken=O | had taken=C | flew=R | have never seen=E | had already run=T</small></p>
+    
+    <div class="input-group">
+      <input type="text" id="input-2" placeholder="ENTER 6-LETTER KEYWORD" maxlength="6">
+      <button onclick="checkCode(2, 'SECRET')">UNLOCK</button>
+    </div>
+    <div class="error-msg" id="error-2">ACCESS DENIED. Incorrect keyword!</div>
+    <button class="hint-btn" onclick="showHint(2)">Need a Hint? (-2 Minutes penalty)</button>
+    <div class="hint-box" id="hint-2">Hint: Look for signal words! "Yesterday" indicates a specific time in the past. "Already" combined with an action before another past action requires the Past Perfect.</div>
+  </div>
+
+  <!-- STATION 3: Blackmail Letter -->
+  <div class="station" id="station-3">
+    <h2>Mission 3: The Blackmail Letter</h2>
+    <p>Things are getting interesting. The thief left a letter at the crime scene. They want to play games with us. They think nobody understands their words. We need to find the exact meaning of their words to open the second door.</p>
+    <p>Match each <strong>bold</strong> word to its correct English definition (0-9) below. The numbers of the 4 correct definitions form the next 4-digit code!</p>
+    <div class="highlight-box">
+      "If you want your <strong>valuable</strong> (1.) crown back, don't try to find us. We managed to <strong>escape</strong> (2.) easily. The crown you have right now is a <strong>fake</strong> (3.)! We will <strong>hide</strong> (4.) the real one forever!"
+    </div>
+    <p><strong>Definitions:</strong><br>
+    (0) Not real; a cheap copy.<br>
+    (1) To destroy something completely.<br>
+    (4) To put something in a secret place where nobody can see it.<br>
+    (5) Worth a lot of money; very precious.<br>
+    (8) To get away from a dangerous place or situation.<br>
+    (9) To steal something from a bank.</p>
+    
+    <div class="input-group">
+      <input type="text" id="input-3" placeholder="ENTER 4 DIGITS" maxlength="4">
+      <button onclick="checkCode(3, '5804')">UNLOCK</button>
+    </div>
+    <div class="error-msg" id="error-3">ACCESS DENIED. Incorrect definitions!</div>
+    <button class="hint-btn" onclick="showHint(3)">Need a Hint? (-2 Minutes penalty)</button>
+    <div class="hint-box" id="hint-3">Hint: Read the context of the sentence. If a crown is a "fake", is it the real one? Where do you put something if you don't want anyone to find it?</div>
+  </div>
+
+  <!-- STATION 4: Wire Cutters -->
+  <div class="station" id="station-4">
+    <h2>Mission 4: The Wire Cutters</h2>
+    <p>Warning! The thief started a bomb in the room before the vault. Our bomb team sees four colored wires. We must cut the right wires to stop the bomb. You can find out which ones by counting the grammar mistakes.</p>
+    <p>Find out HOW MANY grammar mistakes are in each colored wire's sentence. The number of mistakes per wire gives you the next 4-digit code!</p>
+    <div class="highlight-box">
+      🔴 Red Wire: "Listen! The alarm has just ringing, but the police didn't arrived yet!"<br>
+      🔵 Blue Wire: "If the thief would have used explosives, everybody would have heard the noise."<br>
+      🟢 Green Wire: "Where did you hid the jewels after you have escaped from the Tower yesterday?"<br>
+      🟡 Yellow Wire: "We was in London since three days, but we never have seen the Queen."
+    </div>
+    
+    <div class="input-group">
+      <input type="text" id="input-4" placeholder="ENTER 4 DIGITS" maxlength="4">
+      <button onclick="checkCode(4, '2123')">UNLOCK</button>
+    </div>
+    <div class="error-msg" id="error-4">ACCESS DENIED. Incorrect mistake count!</div>
+    <button class="hint-btn" onclick="showHint(4)">Need a Hint? (-2 Minutes penalty)</button>
+    <div class="hint-box" id="hint-4">Hint: Check the verb forms after auxiliary verbs (like 'has', 'didn't', 'did'). Also, review the rules for If-Clauses Type 3 and the use of 'since' vs. 'for'.</div>
+  </div>
+
+  <!-- STATION 5: Odd One Out -->
+  <div class="station" id="station-5">
+    <h2>Mission 5: Odd One Out</h2>
+    <p>The bomb is turned off, but the main vault door is still closed. The lock needs a special word code. The thief used categories. We need to find the wrong words to open the door.</p>
+    <p>In each row, ONE word does not fit the topic. Count the NUMBER OF LETTERS of the odd word to get the 4-digit code!</p>
+    <div class="highlight-box">
+      Row 1 (Crimes): robbery – burglary – ticket – murder<br>
+      Row 2 (Feelings): thrilling – passport – exciting – fascinating<br>
+      Row 3 (Media): smartphone – tree – computer – television<br>
+      Row 4 (Transport): airplane – weather – double-decker – helicopter
+    </div>
+    
+    <div class="input-group">
+      <input type="text" id="input-5" placeholder="ENTER 4 DIGITS" maxlength="4">
+      <button onclick="checkCode(5, '6847')">UNLOCK</button>
+    </div>
+    <div class="error-msg" id="error-5">ACCESS DENIED. Incorrect letter counts!</div>
+    <button class="hint-btn" onclick="showHint(5)">Need a Hint? (-2 Minutes penalty)</button>
+    <div class="hint-box" id="hint-5">Hint: Find the word in each row that doesn't belong to the category. Once you have the four odd words, carefully count the number of letters in each.</div>
+  </div>
+
+  <!-- STATION 6: Tower Vocabulary -->
+  <div class="station" id="station-6">
+    <h2>Mission 6: The Tower Vocabulary</h2>
+    <p>We are getting closer to the crown. The next lock needs a spoken password, but the audio file is broken. We found some clues about the words. Solve the riddles to find the password.</p>
+    <p>Guess the 4 English words based on the clues. Read the letters in the <strong>[ brackets ]</strong> from top to bottom to get your 4-letter password!</p>
+    <div class="highlight-box">
+      1. A strong metal box where you keep money. -> [ _ ] _ _ _<br>
+      2. The loud warning sound when someone breaks in. -> [ _ ] _ _ _ _<br>
+      3. A person who steals things. -> _ _ _ _ [ _ ]<br>
+      4. A beautiful, expensive stone (like a diamond). -> _ [ _ ] _ _ _
+    </div>
+    
+    <div class="input-group">
+      <input type="text" id="input-6" placeholder="ENTER 4 LETTERS" maxlength="4">
+      <button onclick="checkCode(6, 'SAFE')">UNLOCK</button>
+    </div>
+    <div class="error-msg" id="error-6">ACCESS DENIED. Incorrect password!</div>
+    <button class="hint-btn" onclick="showHint(6)">Need a Hint? (-2 Minutes penalty)</button>
+    <div class="hint-box" id="hint-6">Hint: 1 = SAFE, 2 = ALARM. Find the other two words and put the bracketed letters together.</div>
+  </div>
+
+  <!-- STATION 7: Cryptic Map -->
+  <div class="station" id="station-7">
+    <h2>Mission 7: The Cryptic Map</h2>
+    <p>The vault is open, but the real Crown Jewels are gone! They left a fake crown. But we found a GPS signal from their getaway car. Follow their exact route through London to find their secret house.</p>
+    <p>Follow the GPS directions on a 5x5 London Grid. You start at the TOWER (T). Which 4 location numbers does the car pass?</p>
+    <div class="highlight-box">
+      1. From Tower, go 2 blocks NORTH, 1 block WEST. (Digit 1)<br>
+      2. From there, go 3 blocks EAST, 1 block SOUTH. (Digit 2)<br>
+      3. From there, go 1 block SOUTH, then WEST to River (R). From there, go 2 blocks SOUTH. (Digit 3)<br>
+      4. From there, go 4 blocks EAST, 1 block NORTH. (Digit 4)
+    </div>
+    <p><small>North 2: Park(8) | Bank(3) | Hotel(9) | Pub(1) | Station(5)<br>
+    North 1: Shop(2) | Bridge(7) | Cafe(0) | Museum(4) | Cinema(6)<br>
+    Start: River(R) | Street | TOWER(T) | Street | Square(2)<br>
+    South 1: River(R) | Pub(4) | Station(1) | Park(8) | Bank(9)<br>
+    South 2: Garage(7) | Hotel(5) | Club(6) | Port(0) | Safehouse(3)</small></p>
+    
+    <div class="input-group">
+      <input type="text" id="input-7" placeholder="ENTER 4 DIGITS" maxlength="4">
+      <button onclick="checkCode(7, '3679')">UNLOCK</button>
+    </div>
+    <div class="error-msg" id="error-7">ACCESS DENIED. Wrong route!</div>
+    <button class="hint-btn" onclick="showHint(7)">Need a Hint? (-2 Minutes penalty)</button>
+    <div class="hint-box" id="hint-7">Hint: Track your movements carefully. "North" means moving up the grid, "East" means moving to the right. Don't forget your starting position for each new step! <br> Step 1 ends at the Bank (3).</div>
+  </div>
+
+  <!-- STATION 8: Defusing -->
+  <div class="station" id="station-8">
+    <h2>Mission 8: Defusing the System</h2>
+    <p>We found the secret house! The jewels are here, but they are connected to a big bomb. The secret code is broken into pieces. You must put the cards in the perfect order to save the jewels and London!</p>
+    <p>Put the 7 jumbled cards into the correct grammatical order for an If-Clause Type 3. Read the secret letters [in brackets] from left to right to get the final password!</p>
+    <div class="highlight-box">
+      [ E ] had been &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [ D ] they<br>
+      [ F ] If &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [ E ] faster,<br>
+      [ M ] caught us. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [ R ] the guards<br>
+      [ O ] would have
+    </div>
+    
+    <div class="input-group">
+      <input type="text" id="input-8" placeholder="ENTER FINAL PASSWORD" maxlength="7">
+      <button onclick="checkCode(8, 'FREEDOM')">DEFUSE BOMB</button>
+    </div>
+    <div class="error-msg" id="error-8">ACCESS DENIED. System locked!</div>
+    <button class="hint-btn" onclick="showHint(8)">Need a Hint? (-2 Minutes penalty)</button>
+    <div class="hint-box" id="hint-8">Hint: An If-Clause Type 3 talks about an unreal situation in the past. It starts with "If" followed by the Past Perfect (had + past participle). The main clause uses "would have" + past participle.</div>
+  </div>
+
+  <!-- VICTORY SCREEN -->
+  <div class="station" id="station-victory" style="text-align: center; padding: 40px 0;">
+    <h1 style="color: var(--accent); font-size: 36px;">MISSION ACCOMPLISHED!</h1>
+    <p style="font-size: 20px; color: white;">The timer has been stopped. The Crown Jewels are safe!</p>
+    <div style="font-size: 60px; margin: 20px 0;">👑 💎 🛡️</div>
+    <p id="final-time-display" style="color: var(--accent); font-family: monospace; font-size: 22px;"></p>
+    <button onclick="location.reload()" style="margin-top: 20px;">PLAY AGAIN</button>
+  </div>
+
+</div>
+
+<script>
+  let timeRemaining = 45 * 60; // 45 minutes in seconds
+  let timerInterval;
+
+  function startTimer() {
+    timerInterval = setInterval(() => {
+      timeRemaining--;
+      if (timeRemaining <= 0) {
+        clearInterval(timerInterval);
+        document.querySelector('.container').innerHTML = '<h1 style="color:red; text-align:center;">SYSTEM LOCKED - TIME IS UP!</h1><p style="text-align:center;">The Crown Jewels have been lost forever.</p>';
+      }
+      updateTimerDisplay();
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const mins = Math.floor(timeRemaining / 60);
+    const secs = timeRemaining % 60;
+    const timerEl = document.getElementById('timer');
+    timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    if (timeRemaining < 300) timerEl.classList.add('warning'); // Warning under 5 mins
+  }
+
+  function checkCode(stationNum, correctCode) {
+    const inputEl = document.getElementById(`input-${stationNum}`);
+    const errorEl = document.getElementById(`error-${stationNum}`);
+    const userCode = inputEl.value.trim().toUpperCase();
+
+    if (userCode === correctCode) {
+      errorEl.style.display = 'none';
+      document.getElementById(`station-${stationNum}`).classList.remove('active');
+      
+      const dots = document.querySelectorAll('.step-dot');
+      dots[stationNum - 1].classList.remove('active');
+      dots[stationNum - 1].classList.add('completed');
+      
+      // If we haven't reached the final station (which is 8)
+      if (stationNum < 8) {
+        document.getElementById(`station-${stationNum + 1}`).classList.add('active');
+        dots[stationNum].classList.add('active');
+      } else {
+        clearInterval(timerInterval);
+        document.getElementById('station-victory').classList.add('active');
+        document.getElementById('final-time-display').textContent = `Time remaining: ${document.getElementById('timer').textContent}`;
+      }
+    } else {
+      errorEl.style.display = 'block';
+      inputEl.style.borderColor = 'var(--error)';
+      setTimeout(() => inputEl.style.borderColor = '#475569', 1500);
+    }
+  }
+
+  function showHint(stationNum) {
+    if (confirm("Revealing a hint will cost your team 2 MINUTES of time. Proceed?")) {
+      timeRemaining = Math.max(1, timeRemaining - 120);
+      updateTimerDisplay();
+      document.getElementById(`hint-${stationNum}`).style.display = 'block';
+    }
+  }
+
+  window.onload = startTimer;
+</script>
+</body>
+</html>
